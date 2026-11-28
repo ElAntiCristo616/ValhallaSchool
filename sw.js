@@ -1,5 +1,5 @@
 /* Valhalla School Web — service worker, cache-first, versionado */
-const CACHE = 'valhalla-school-v1';
+const CACHE = 'valhalla-school-v2';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
