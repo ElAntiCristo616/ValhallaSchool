@@ -523,7 +523,7 @@ const GAMES = [
   ['tribunal','⚖️','Tribunal tipológico','Sella 30 argumentos: válido, incorrecto o insuficiente.'],
   ['conexiones','🔗','Conexiones intertipo','20 encargos con la matriz 16×16.'],
   ['arena','⚔️','Arena sociónica','Media entre dos tipos sin que explote la tensión.'],
-  ['aventura','🗺️','Aventura por las cuadras','4 regiones, acertijos y puerta final.'],
+  ['aventura','🗺️','Aventura por las cuadras','Cuadra Alfa abierta, acertijos y puerta final.'],
   ['lluvia','🌧️','Lluvia informacional','Clasifica las fichas antes de que caigan.'],
 ];
 function renderGames(){
@@ -1017,8 +1017,12 @@ function startArena(A, B){
 
 /* ---------- AVENTURA ---------- */
 function renderAventura(){
-  let h = '<h1>🗺️ Aventura por las cuadras</h1><p class="muted">4 regiones jugables. Resuelve los acertijos, guarda las claves en tu inventario y abre la puerta final (necesita 2 claves).</p>';
+  let h = '<h1>🗺️ Aventura por las cuadras</h1><p class="muted">Por ahora solo está abierta la cuadra Alfa. Resuelve los acertijos, guarda las claves en tu inventario y abre la puerta final (necesita 2 claves).</p>';
   D.aventura.regions.forEach(r => {
+    if (r.quadra !== 'Alfa'){
+      h += '<button class="game-card" disabled><div class="nm">🔒 Cuadra '+esc(r.quadra)+'</div><div class="ds">Próximamente</div></button>';
+      return;
+    }
     const keys = S.advKeys[r.quadra]||[];
     h += '<button class="game-card" data-region="'+r.quadra+'"><div class="nm">🗺️ Cuadra '+esc(r.quadra)+'</div><div class="ds">'+r.riddles.length+' acertijos · Claves: '+(keys.length?esc(keys.join(', ')):'ninguna')+'</div></button>';
   });
@@ -1026,6 +1030,7 @@ function renderAventura(){
   view.querySelectorAll('[data-region]').forEach(b => b.onclick = () => startAventura(b.dataset.region));
 }
 function startAventura(quadra){
+  if (quadra !== 'Alfa') return; // Solo Alfa abierta (decisión de Remy 2026-11-28, igual que en Android)
   const region = D.aventura.regions.find(r=>r.quadra===quadra);
   S.advKeys = S.advKeys||{}; S.advKeys[quadra]=S.advKeys[quadra]||[];
   function showMenu(){
