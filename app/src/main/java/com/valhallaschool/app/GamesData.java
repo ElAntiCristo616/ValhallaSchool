@@ -185,7 +185,7 @@ final class GamesData {
             {"La oficina", "Una oficina con un proyecto atrasado: alguien pide resultados medibles y otro anticipa el derrumbe. ¿Qué información se procesa en cada frase?",
                     "LIE", "LSE", "El tipo es LIE: Te base con Ni creativa (rendimiento en el tiempo, no el ambiente físico). LSE comparte Te, pero su creativa es Si: cuida el espacio y la comodidad, no el horizonte.", "0"},
             {"La biblioteca", "Una biblioteca de barrio: alguien juzga a las personas por su lealtad y otro anticipa quién va a triunfar. Marca el foco informacional de cada fragmento.",
-                    "EII", "IEI", "El tipo es EII: Fi base con Ne creativa (valora el vínculo y ve el potencial de las personas). IEI comparte la intuición, pero su base es Ni y su creativa Fe: anticipa el ambiente, no juzga el vínculo.", "1"},
+                    "EII", "IEI", "El tipo es EII: Fi base con Ne creativa (valora el vínculo y ve el potencial de las personas). IEI comparte la intuición, pero su base es Ni y su creativa Fe: anticipa el ambiente, no juzga el vínculo.", "0"},
             {"El mercado", "Un mercado en día de fiesta: alguien ambienta el lugar con su ánimo y otro impone su presencia. ¿Qué información se está procesando en cada frase?",
                     "ESE", "SEE", "El tipo es ESE: Fe base con Si creativa (el ambiente y el sabor del lugar). SEE comparte la sensación, pero su base es Se y su creativa Fi: impone presencia y cobra lealtades, no ambienta.", "0"},
     };
