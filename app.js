@@ -667,13 +667,10 @@ function startDetectiveCase(caseId){
     $('#concBtn').onclick = () => {
       const correct = c.closingAnswer===2 ? 'Indeterminado' : c.closingAnswer===0 ? c.typeA : c.typeB;
       const ok = picked===correct;
-      // Corrección verificada: caso «La biblioteca» (id 3): closingAnswer=1 (IEI) pero el texto decía EII.
+      // Caso «La biblioteca» (id 3): el dato ya trae closingAnswer=0 (EII, tipo A)
+      // y el texto de cierre dice EII; los fragmentos del protagonista son Fi/Ne
+      // (det41, det42, det49, det50). Sin reescritura: EII es la conclusión.
       let closing = c.closing;
-      if (c.id===3){
-        closing = closing.replace('El tipo es EII','El tipo es IEI')
-          .replace('Fi base con Ne creativa','Ni base con Fe creativa')
-          .replace('IEI comparte la intuición, pero su base es Ni y su creativa Fe','EII comparte la intuición, pero su base es Fi y su creativa Ne');
-      }
       if (ok) { addXP(10,'det:case'+c.id); bumpGameDay('detective',1); sfx('win'); }
       else sfx('bad');
       setBest('detective', acc);
