@@ -335,6 +335,7 @@ final class ProfileTab extends MainActivity.Tab {
         // sin sesión, una tarjeta que explica que la nube necesita cuenta.
         if (SupabaseAuth.INSTANCE.isSignedIn()) rankingBox();
         else rankingNoSession(box);
+        rankingCloudflare();
     }
 
     /** Ranking sin sesión: explica que la nube y el ranking necesitan cuenta. */
@@ -403,6 +404,35 @@ final class ProfileTab extends MainActivity.Tab {
                     i++;
                 }
             });
+        });
+    }
+
+    /** Ranking de lecciones en Cloudflare (sin cuenta): convive con el anterior. */
+    private void rankingCloudflare() {
+        content.addView(section(a, "Ranking de lecciones"));
+        LinearLayout box = box(a);
+        box.addView(tv(a, "Cargando ranking…", 14, MUTED2, REG));
+        content.addView(box, lpm(M, W, 0, 0, 0, 12));
+        RankingSync.submit(a);
+        RankingSync.fetch(a, (list, err) -> {
+            box.removeAllViews();
+            if (err != null) {
+                box.addView(tv(a, err, 14, MUTED2, REG));
+                return;
+            }
+            if (list == null || list.isEmpty()) {
+                box.addView(tv(a, "Aún no hay ranking de lecciones. ¡Sé el primero!", 14, MUTED2, REG));
+                return;
+            }
+            int i = 1;
+            for (RankingSync.Entry e : list) {
+                LinearLayout r = row(a);
+                r.addView(tv(a, "#" + i, 14, ACCENT, BLACK), lp(dp(36), W));
+                r.addView(one(tv(a, e.name + (e.me ? " (tú)" : ""), 14, e.me ? ACCENT : TEXT, e.me ? BLACK : MEDIUM)), lp(0, W, 1));
+                r.addView(tv(a, e.xp + " XP · " + e.lessons + " lecciones", 13, MUTED2, REG));
+                box.addView(r, lpm(M, W, 0, 6, 0, 6));
+                i++;
+            }
         });
     }
 

@@ -20,7 +20,7 @@ import static com.valhallaschool.app.Ui.*;
 final class LearnTab extends MainActivity.Tab {
     private final Rows rows = new Rows();
     private LinearLayoutManager lm;
-    private int cb = -1, ck = -1;
+    private int cb = -1, ck = -1; // módulo y unidad actuales del mapa nuevo
 
     LearnTab(MainActivity a) { super(a); }
 
@@ -39,17 +39,19 @@ final class LearnTab extends MainActivity.Tab {
     }
 
     @Override void refresh() {
-        Store S = Store.I;
+        DocData.load(a);
         cb = -1; ck = -1;
         outer:
-        for (int b = 0; b < Data.NB; b++) for (int k = 0; k < 3; k++) if (!S.lessonDone(b, k)) { cb = b; ck = k; break outer; }
+        for (int b = 0; b < DocData.MODULES.size(); b++)
+            for (int k = 0; k < DocData.MODULES.get(b).units(); k++)
+                if (!DocData.done(b, k)) { cb = b; ck = k; break outer; }
         rows.clear();
         rows.add(Rows.STATIC, spaced(stats()));
         rows.add(Rows.STATIC, spaced(goal()));
         rows.add(Rows.STATIC, spaced(review()));
-        rows.add(Cards.SECTION, "Tu camino · " + S.lessons.size() + "/" + (Data.NB * 3) + " lecciones");
+        rows.add(Cards.SECTION, "Tu camino · " + DocData.doneUnits() + "/" + DocData.totalUnits() + " lecciones");
         int first = rows.size();
-        for (int b = 0; b < Data.NB; b++) rows.add(unit, b);
+        for (int b = 0; b < DocData.MODULES.size(); b++) rows.add(unit, b);
         rows.done();
         if (cb > 0) lm.scrollToPositionWithOffset(first + cb, dp(110));
     }
@@ -159,49 +161,54 @@ final class LearnTab extends MainActivity.Tab {
             LinearLayout nodes = col(c);
             nodes.setGravity(Gravity.CENTER_HORIZONTAL);
             nodes.setPadding(0, dp(22), 0, dp(14));
-            for (int k = 0; k < 3; k++) {
-                LinearLayout cell = col(c);
-                cell.setGravity(Gravity.CENTER_HORIZONTAL);
-                TextView bub = tv(c, "EMPEZAR", 13, TEXT, BLACK);
-                bub.setLetterSpacing(0.05f);
-                bub.setPadding(dp(12), dp(7), dp(12), dp(7));
-                bub.setBackground(round(SURF, 12, LINE, 2));
-                cell.addView(bub, lpm(W, W, 0, 0, 0, 2));
-                cell.addView(new Views.Node(c), lp(dp(100), dp(98)));
-                TextView lbl = tv(c, "", 11, MUTED, BLACK);
-                lbl.setLetterSpacing(0.04f);
-                cell.addView(lbl);
-                cell.setTranslationX(dp(k == 1 ? -46 : k == 2 ? 30 : 0));
-                nodes.addView(cell, lpm(W, W, 0, 0, 0, 18));
-            }
             u.addView(nodes, lp(M, W));
             return u;
         }
 
         @Override public void bind(View v, Object d) {
             final int b = (Integer) d;
-            Store S = Store.I;
-            int col = Data.bColor(b);
+            DocData.Module m = DocData.MODULES.get(b);
+            int col = DocData.color(b);
             LinearLayout u = (LinearLayout) v;
             LinearLayout hdr = (LinearLayout) u.getChildAt(0);
             hdr.setBackground(raised(col, mix(col, 0xff000000, 0.6f), 16, 4, 0));
             LinearLayout tx = (LinearLayout) hdr.getChildAt(0);
-            ((TextView) tx.getChildAt(0)).setText(("Unidad " + (b + 1) + " · " + Data.cat(b)).toUpperCase(Locale.ROOT));
-            ((TextView) tx.getChildAt(1)).setText(Data.bTitle[b]);
-            hdr.getChildAt(1).setOnClickListener(x -> a.openBook(b));
+            ((TextView) tx.getChildAt(0)).setText(("Módulo " + m.n).toUpperCase(Locale.ROOT));
+            ((TextView) tx.getChildAt(1)).setText(m.title);
+            hdr.getChildAt(1).setOnClickListener(x -> {
+                int k = 0;
+                while (k < m.units() - 1 && DocData.done(b, k)) k++;
+                DocSessionScreen.open(a, b, k);
+            });
             LinearLayout nodes = (LinearLayout) u.getChildAt(1);
-            String[] labels = {"IDEAS 1–5", "IDEAS 6–10", "QUIZ DE LECCIÓN"};
-            for (int k = 0; k < 3; k++) {
+            nodes.removeAllViews();
+            int[] offsets = {0, -46, 30, -30, 46};
+            for (int k = 0; k < m.units(); k++) {
                 final int kk = k;
-                LinearLayout cell = (LinearLayout) nodes.getChildAt(k);
-                boolean done = S.lessonDone(b, k), cur = b == cb && k == ck;
-                TextView bub = (TextView) cell.getChildAt(0);
+                DocData.Lesson l = m.unit(k);
+                LinearLayout cell = col(a);
+                cell.setGravity(Gravity.CENTER_HORIZONTAL);
+                TextView bub = tv(a, "EMPEZAR", 13, TEXT, BLACK);
+                bub.setLetterSpacing(0.05f);
+                bub.setPadding(dp(12), dp(7), dp(12), dp(7));
+                bub.setBackground(round(SURF, 12, LINE, 2));
+                cell.addView(bub, lpm(W, W, 0, 0, 0, 2));
+                Views.Node n = new Views.Node(a);
+                cell.addView(n, lp(dp(100), dp(98)));
+                TextView lbl = tv(a, l.eval ? "EVALUACIÓN" : "LECCIÓN " + l.n, 11, MUTED, BLACK);
+                lbl.setLetterSpacing(0.04f);
+                cell.addView(lbl);
+                TextView ttl = tv(a, l.title, 12, MUTED2, MEDIUM);
+                ttl.setGravity(Gravity.CENTER);
+                ttl.setMaxWidth(dp(240));
+                cell.addView(ttl, lpm(W, W, 0, 2, 0, 0));
+                cell.setTranslationX(dp(offsets[k % offsets.length]));
+                boolean done = DocData.done(b, k), cur = b == cb && k == ck;
                 bub.setVisibility(cur ? View.VISIBLE : View.GONE);
                 bub.setTextColor(col);
-                Views.Node n = (Views.Node) cell.getChildAt(1);
-                n.set(done ? ACCENT : col, done ? "✓" : k == 2 ? "🏆" : "★", cur, !done && !cur && b > cb);
-                n.setOnClickListener(x -> { if (kk == 2) SessionScreen.bookQuiz(a, b); else SessionScreen.lesson(a, b, kk); });
-                ((TextView) cell.getChildAt(2)).setText(labels[k]);
+                n.set(done ? ACCENT : col, done ? "✓" : l.eval ? "🏆" : "★", cur, !done && !cur && (b > cb || (b == cb && k > ck)));
+                n.setOnClickListener(x -> DocSessionScreen.open(a, b, kk));
+                nodes.addView(cell, lpm(W, W, 0, 0, 0, 18));
             }
         }
     };

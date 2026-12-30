@@ -50,6 +50,9 @@ final class Store {
     final HashMap<Integer, Integer> xp = new HashMap<>();
     final HashSet<Integer> met = new HashSet<>(), frozen = new HashSet<>();
     final HashMap<String, Long> lessons = new HashMap<>(), ach = new HashMap<>();
+    /** Lecciones del documento (v1.4.1): mejor XP por unidad y device_id del ranking Cloudflare. */
+    final HashMap<String, Integer> docBest = new HashMap<>();
+    String docDevice = "";
     int qa, qc, perfect, goal = 50, best, cat = -1;
     int gems = 0;
     long seed;
@@ -152,7 +155,14 @@ final class Store {
                 .put("avIdx", avIdx)
                 .put("nickname", nickname).put("myAvatar", myAvatar).put("myType", myType)
                 .put("gamesXp", gx).put("gameBest", gb).put("gameDay", gd)
-                .put("difficulty", difficulty);
+                .put("difficulty", difficulty)
+                .put("docBest", gd2()).put("docDevice", docDevice);
+    }
+
+    private JSONObject gd2() throws JSONException {
+        JSONObject o = new JSONObject();
+        for (Map.Entry<String, Integer> e : docBest.entrySet()) o.put(e.getKey(), e.getValue());
+        return o;
     }
 
     private static JSONObject longs(HashMap<Integer, Long> map) throws JSONException {
@@ -176,6 +186,9 @@ final class Store {
         if (m != null) for (Iterator<String> it = m.keys(); it.hasNext(); ) met.add(Integer.parseInt(it.next()));
         readStrLongs(o.optJSONObject("lessons"), lessons);
         readStrLongs(o.optJSONObject("ach"), ach);
+        JSONObject db = o.optJSONObject("docBest");
+        if (db != null) for (Iterator<String> it = db.keys(); it.hasNext(); ) { String k = it.next(); docBest.put(k, db.optInt(k)); }
+        docDevice = o.optString("docDevice", "");
         qa = o.optInt("qa"); qc = o.optInt("qc"); perfect = o.optInt("perfect");
         goal = o.optInt("goal", 50); best = o.optInt("best"); cat = o.optInt("cat", -1);
         gems = o.optInt("gems");
@@ -229,7 +242,7 @@ final class Store {
     }
 
     void clear() {
-        read.clear(); saved.clear(); srs.clear(); xp.clear(); met.clear(); lessons.clear(); ach.clear();
+        read.clear(); saved.clear(); srs.clear(); xp.clear(); met.clear(); lessons.clear(); ach.clear(); docBest.clear(); docDevice = "";
         qa = qc = perfect = best = 0; goal = 50; cat = -1;
         gems = 0; frozen.clear();
         pBits = 0; pCorrect = pTotal = pStreak = pBest = pLevels = 0; avIdx = 0;
