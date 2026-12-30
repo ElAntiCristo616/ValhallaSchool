@@ -126,7 +126,7 @@ final class SessionScreen extends MainActivity.Screen {
         try {
             int b = Integer.parseInt(key.split("\\.")[0]);
             int module = Data.bCat[b] + 1;
-            if (SupabaseAuth.INSTANCE.isSignedIn()) {
+            if (CloudAuth.INSTANCE.isSignedIn()) {
                 GameProgressSync.INSTANCE.upsertProgress(module, b, S.todayXP(), S.streak(), 3, S.gems, true,
                         (v, e) -> {});
                 // v1.2.3 — el nombre del ranking es el nickname («Sin nombre» si

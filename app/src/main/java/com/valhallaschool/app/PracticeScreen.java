@@ -331,7 +331,7 @@ final class PracticeScreen extends MainActivity.Screen {
         Store S = Store.I;
         a.dirty();
         try {
-            if (SupabaseAuth.INSTANCE.isSignedIn()) {
+            if (CloudAuth.INSTANCE.isSignedIn()) {
                 GameProgressSync.INSTANCE.upsertProgress(6, level, S.todayXP(), S.streak(), 3, S.gems, completed,
                         (v, e) -> {});
                 // v1.2.3 — el nombre del ranking es el nickname («Sin nombre» si

@@ -1,7 +1,7 @@
 package com.valhallaschool.app
 
 /**
- * Callback Java-amigable para las llamadas asíncronas a Supabase.
+ * Callback Java-amigable para las llamadas asíncronas a Cloudflare.
  *
  * `kotlin.Result` es una value class: sus métodos (`isSuccess`,
  * `getOrNull`, `exceptionOrNull`…) no son visibles desde Java, así
@@ -11,7 +11,7 @@ package com.valhallaschool.app
  *
  * Uso desde Java:
  * ```
- * SupabaseAuth.INSTANCE.signUp(email, pass, (session, err) -> {
+ * CloudAuth.INSTANCE.signUp(email, pass, (session, err) -> {
  *     if (err != null) { /* mostrar err.getMessage() */ return; }
  *     // session ya disponible
  * });

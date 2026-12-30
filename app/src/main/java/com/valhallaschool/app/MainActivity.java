@@ -96,7 +96,7 @@ public final class MainActivity extends Activity implements Store.Events {
         NewBank.load(this);
         PracticeData.load(this);
         GamesData.load(this);
-        SupabaseAuth.INSTANCE.init(this);
+        CloudAuth.INSTANCE.init(this);
         S = Store.get(this);
         S.ev = this;
         Ui.init(this, S.theme);

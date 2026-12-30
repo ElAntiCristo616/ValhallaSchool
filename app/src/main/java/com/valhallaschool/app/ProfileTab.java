@@ -290,16 +290,16 @@ final class ProfileTab extends MainActivity.Tab {
         content.addView(card, lpm(M, W, 0, 0, 0, 12));
     }
 
-    /** Cuenta de Valhalla School (Supabase) + ranking. */
+    /** Cuenta de Valhalla School (Cloudflare) + ranking. */
     private void accountSection() {
         content.addView(section(a, "Cuenta"));
         LinearLayout box = box(a);
-        if (SupabaseAuth.INSTANCE.isSignedIn()) {
-            SupabaseAuth.Session s = SupabaseAuth.INSTANCE.currentSession();
+        if (CloudAuth.INSTANCE.isSignedIn()) {
+            CloudAuth.Session s = CloudAuth.INSTANCE.currentSession();
             String email = s != null && s.getEmail() != null ? s.getEmail() : "Conectado";
             box.addView(tv(a, email, 16, TEXT, BLACK));
             box.addView(tv(a, "Tu progreso se guarda en la nube.", 13, MUTED2, REG), lpm(M, W, 0, 4, 0, 10));
-            box.addView(link("Cerrar sesión", RED, v -> { SupabaseAuth.INSTANCE.signOut(); refresh(); }));
+            box.addView(link("Cerrar sesión", RED, v -> { CloudAuth.INSTANCE.signOut(); refresh(); }));
             content.addView(box, lpm(M, W, 0, 0, 0, 12));
         } else {
             EditText em = new EditText(a);
@@ -333,7 +333,7 @@ final class ProfileTab extends MainActivity.Tab {
         }
         // v1.2.3 — el Ranking se ve SIEMPRE: con sesión, el ranking normal;
         // sin sesión, una tarjeta que explica que la nube necesita cuenta.
-        if (SupabaseAuth.INSTANCE.isSignedIn()) rankingBox();
+        if (CloudAuth.INSTANCE.isSignedIn()) rankingBox();
         else rankingNoSession(box);
         rankingCloudflare();
     }
@@ -358,7 +358,7 @@ final class ProfileTab extends MainActivity.Tab {
         }
         st.setText("Conectando…");
         st.setTextColor(MUTED2);
-        Callback<SupabaseAuth.Session> cb = (session, err) -> {
+        Callback<CloudAuth.Session> cb = (session, err) -> {
             a.runOnUiThread(() -> {
                 if (err == null) {
                     a.toast("¡Bienvenido a Valhalla School!", false);
@@ -376,8 +376,8 @@ final class ProfileTab extends MainActivity.Tab {
                 }
             });
         };
-        if (signup) SupabaseAuth.INSTANCE.signUp(email, pass, cb);
-        else SupabaseAuth.INSTANCE.signIn(email, pass, cb);
+        if (signup) CloudAuth.INSTANCE.signUp(email, pass, cb);
+        else CloudAuth.INSTANCE.signIn(email, pass, cb);
     }
 
     private void rankingBox() {
